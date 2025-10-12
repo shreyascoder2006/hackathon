@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #03110c;
+  --text-primary: #fcf9e2;
+  --card-bg: #fafae6;
+  --accent-gold: #d4b85f;
+  --accent-teal: #0ea5a4;
+  --accent-coral: #ff8066;
+  --accent-violet: #8e7aff;
+  --muted-border: rgba(252, 249, 226, 0.1);
+}
+
+@layer base {
+  body {
+    @apply bg-bg-primary text-text-primary;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+}
+
+@layer components {
+  .bento-card {
+    @apply bg-card-bg rounded-lg shadow-soft p-6;
+    color: #03110c;
+  }
+
+  .btn-primary {
+    @apply px-4 py-2 bg-accent-teal text-white rounded-lg font-medium hover:bg-opacity-90 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent-teal focus:ring-offset-2 focus:ring-offset-bg-primary;
+  }
+
+  .btn-secondary {
+    @apply px-4 py-2 bg-accent-gold text-bg-primary rounded-lg font-medium hover:bg-opacity-90 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent-gold focus:ring-offset-2 focus:ring-offset-bg-primary;
+  }
+
+  .btn-danger {
+    @apply px-4 py-2 bg-accent-coral text-white rounded-lg font-medium hover:bg-opacity-90 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent-coral focus:ring-offset-2 focus:ring-offset-bg-primary;
+  }
+
+  .btn-ghost {
+    @apply px-4 py-2 bg-transparent text-text-primary border border-muted-border rounded-lg font-medium hover:bg-white hover:bg-opacity-5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-text-primary focus:ring-offset-2 focus:ring-offset-bg-primary;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-2 bg-white bg-opacity-5 border border-muted-border rounded-lg text-text-primary placeholder-text-primary placeholder-opacity-50 focus:outline-none focus:ring-2 focus:ring-accent-teal focus:border-transparent transition-all duration-200;
+  }
+
+  .card-dark {
+    @apply bg-white bg-opacity-5 border border-muted-border rounded-lg p-6 text-text-primary;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(252, 249, 226, 0.05);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(252, 249, 226, 0.2);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(252, 249, 226, 0.3);
+}
+
+/* Animation utilities */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+/* Focus visible for accessibility */
+*:focus-visible {
+  outline: 2px solid var(--accent-teal);
+  outline-offset: 2px;
+}
