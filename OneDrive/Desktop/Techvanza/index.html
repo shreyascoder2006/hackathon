@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="CircularLoop - Turn Waste into Value. OTP-based login for Circular Economy Marketplace">
+  <title>CircularLoop - Login</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    /* Login Page Specific Styles */
+    .login-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f0fdf4 100%);
+      padding: var(--spacing-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative Elements */
+    .login-container::before {
+      content: '';
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(5, 150, 105, 0.05) 0%, transparent 70%);
+      top: -200px;
+      right: -200px;
+      border-radius: 50%;
+    }
+
+    .login-container::after {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.05) 0%, transparent 70%);
+      bottom: -100px;
+      left: -100px;
+      border-radius: 50%;
+    }
+
+    .login-box {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-2xl);
+      box-shadow: var(--shadow-xl);
+      padding: var(--spacing-2xl);
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+      z-index: 10;
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .logo-section {
+      text-align: center;
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--spacing-md);
+      box-shadow: var(--shadow-premium);
+      transform: rotate(-5deg);
+      transition: transform var(--transition-base);
+    }
+
+    .logo-badge:hover {
+      transform: rotate(0deg) scale(1.05);
+    }
+
+    .logo-icon {
+      font-size: 2rem;
+    }
+
+    .logo-text {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .tagline {
+      font-size: var(--font-size-base);
+      color: var(--color-text-secondary);
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .login-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: var(--spacing-xl);
+      background: var(--color-bg-tertiary);
+      padding: 4px;
+      border-radius: var(--radius-md);
+    }
+
+    .login-tab {
+      flex: 1;
+      padding: var(--spacing-sm) var(--spacing-md);
+      border: none;
+      background: transparent;
+      color: var(--color-text-secondary);
+      font-weight: 600;
+      font-size: var(--font-size-sm);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition-base);
+    }
+
+    .login-tab.active {
+      background: white;
+      color: var(--color-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .otp-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: var(--spacing-sm);
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .otp-grid.otp-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .otp-input {
+      width: 100%;
+      aspect-ratio: 1;
+      text-align: center;
+      font-size: var(--font-size-xl);
+      font-weight: 700;
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+      transition: all var(--transition-base);
+      background: white;
+    }
+
+    .otp-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 4px var(--color-primary-soft);
+      transform: translateY(-2px);
+    }
+
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--spacing-md);
+      margin-top: var(--spacing-2xl);
+      padding-top: var(--spacing-xl);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .benefit-card {
+      text-align: center;
+    }
+
+    .benefit-icon {
+      font-size: 1.5rem;
+      margin-bottom: var(--spacing-xs);
+      display: block;
+    }
+
+    .benefit-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-text-tertiary);
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 480px) {
+      .login-box {
+        padding: var(--spacing-xl);
+        border-radius: var(--radius-xl);
+      }
+
+      .logo-text {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-container">
+    <div class="login-box">
+      <!-- Logo Section -->
+      <div class="logo-section">
+        <div class="logo-badge">
+          <span class="logo-icon">♻️</span>
+        </div>
+        <h1 class="logo-text">CircularLoop</h1>
+        <p class="tagline">Turn Waste into Value</p>
+      </div>
+
+      <!-- Login Form: Mobile OR Email -->
+      <form id="loginForm">
+        <!-- Step 1: Enter Mobile or Email -->
+        <div id="identifier-step">
+          <div class="form-group">
+            <label class="form-label" for="identifier">Mobile number or Email</label>
+            <input type="text" id="identifier" class="form-input" placeholder="e.g. +91 98765 43210 or you@company.com" autocomplete="tel email">
+            <p class="form-helper">Enter your mobile number or email address</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-full btn-lg" id="sendOtpBtn">
+            Send OTP
+          </button>
+        </div>
+
+        <!-- Step 2: OTP Verification (Hidden Initially) -->
+        <div id="otp-section" class="hidden">
+          <div class="form-group">
+            <label class="form-label text-center">Enter verification code</label>
+            <p class="form-helper text-center" style="margin-bottom: 1rem;">We've sent a 6-digit code to <strong id="identifier-display"></strong></p>
+            <div class="otp-grid" id="otp-grid">
+              <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" data-index="0">
+              <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" data-index="1">
+              <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" data-index="2">
+              <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" data-index="3">
+              <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" data-index="4">
+              <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" data-index="5">
+            </div>
+            <p class="form-helper text-center">Code valid for 10 minutes</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-full btn-sm" id="changeIdentifierBtn" style="margin-bottom: 0.75rem;">Use different number or email</button>
+          <button type="submit" class="btn btn-primary btn-full btn-lg" id="verifyOtpBtn">
+            <span id="verifyBtnText">Verify OTP</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Benefits Grid -->
+      <div class="benefits-grid">
+        <div class="benefit-card">
+          <span class="benefit-icon">🌿</span>
+          <span class="benefit-label">Eco-Impact</span>
+        </div>
+        <div class="benefit-card">
+          <span class="benefit-icon">🏢</span>
+          <span class="benefit-label">Corporate</span>
+        </div>
+        <div class="benefit-card">
+          <span class="benefit-icon">🔒</span>
+          <span class="benefit-label">Secure</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const identifierInput = document.getElementById('identifier');
+    const identifierStep = document.getElementById('identifier-step');
+    const otpSection = document.getElementById('otp-section');
+    const identifierDisplay = document.getElementById('identifier-display');
+    const sendOtpBtn = document.getElementById('sendOtpBtn');
+    const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+    const verifyBtnText = document.getElementById('verifyBtnText');
+    const changeIdentifierBtn = document.getElementById('changeIdentifierBtn');
+    const otpInputs = document.querySelectorAll('.otp-input');
+
+    function isValidEmail(str) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str.trim());
+    }
+    function isValidPhone(str) {
+      const digits = str.replace(/\D/g, '');
+      return digits.length >= 10;
+    }
+    function isValidIdentifier(str) {
+      const s = str.trim();
+      return s.length > 0 && (isValidEmail(s) || isValidPhone(s));
+    }
+
+    sendOtpBtn.addEventListener('click', () => {
+      const value = identifierInput.value.trim();
+      if (!isValidIdentifier(value)) {
+        alert('Please enter a valid mobile number or email address.');
+        return;
+      }
+      identifierStep.classList.add('hidden');
+      otpSection.classList.remove('hidden');
+      identifierDisplay.textContent = value;
+      localStorage.setItem('circularloop_otp_identifier', value);
+      setTimeout(() => otpInputs[0].focus(), 100);
+    });
+
+    changeIdentifierBtn.addEventListener('click', () => {
+      otpSection.classList.add('hidden');
+      identifierStep.classList.remove('hidden');
+      otpInputs.forEach(i => { i.value = ''; });
+    });
+
+    otpInputs.forEach((input, index) => {
+      input.addEventListener('input', (e) => {
+        if (e.target.value.length === 1 && index < otpInputs.length - 1) {
+          otpInputs[index + 1].focus();
+        }
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && e.target.value === '' && index > 0) {
+          otpInputs[index - 1].focus();
+        }
+      });
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const otp = Array.from(otpInputs).map(i => i.value).join('');
+      if (otp.length !== 6) {
+        alert('Please enter the complete 6-digit OTP.');
+        return;
+      }
+      verifyOtpBtn.disabled = true;
+      verifyBtnText.textContent = 'Verifying...';
+      setTimeout(() => {
+        const userIdentifier = localStorage.getItem('circularloop_otp_identifier') || identifierInput.value.trim();
+        localStorage.setItem('circularloop_user_email', userIdentifier);
+        window.location.href = 'role-selection.html';
+      }, 800);
+    });
+  </script>
+</body>
+
+</html>

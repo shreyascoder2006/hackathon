@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="CircularLoop Dashboard - Manage your waste listings and track sustainability impact">
+    <title>CircularLoop - Dashboard</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+
+    <style>
+        /* Modern Dashboard Styles */
+        :root {
+            --sidebar-width: 280px;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+            background: var(--color-bg-secondary);
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--color-secondary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+            transition: transform var(--transition-base);
+        }
+
+        .sidebar-header {
+            padding: var(--spacing-xl);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .sidebar-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--color-primary);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .sidebar-brand {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: var(--spacing-md);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            color: var(--color-text-tertiary);
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            transition: all var(--transition-base);
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item.active {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        /* Main Content Area */
+        .main-wrapper {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: var(--spacing-xl);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-2xl);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            background: white;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-full);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--color-primary-soft);
+            color: var(--color-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        /* Improved Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .premium-card {
+            background: white;
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+            transition: transform var(--transition-base), box-shadow var(--transition-base);
+            border: 1px solid var(--color-border-light);
+        }
+
+        .premium-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .card-icon-box {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .bg-light-emerald {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .bg-light-blue {
+            background: #eff6ff;
+            color: #3b82f6;
+        }
+
+        .bg-light-amber {
+            background: #fffbeb;
+            color: #d97706;
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--color-text-primary);
+            margin-bottom: 4px;
+        }
+
+        .card-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--color-text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Listing Item Improvements */
+        .listing-card {
+            background: white;
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-md);
+            border-left: 4px solid var(--color-primary);
+            box-shadow: var(--shadow-sm);
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: var(--spacing-xl);
+        }
+
+        .listing-icon {
+            font-size: 2.5rem;
+            background: var(--color-bg-secondary);
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-lg);
+        }
+
+        .listing-info h3 {
+            font-size: 1.25rem;
+            margin-bottom: 4px;
+        }
+
+        .listing-details {
+            display: flex;
+            gap: var(--spacing-lg);
+            color: var(--color-text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .listing-status {
+            text-align: right;
+        }
+
+        .listing-price {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--color-primary);
+            display: block;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 0;
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <body>
+        <div class="dashboard-layout">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-logo">♻️</div>
+                    <span class="sidebar-brand">CircularLoop</span>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <a href="#" class="nav-item active">
+                        <span>📊</span> Dashboard
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span>📦</span> Active Listings
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span>📜</span> Impact Reports
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span>💳</span> Transactions
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span>⚙️</span> Settings
+                    </a>
+                </nav>
+
+                <div style="padding: var(--spacing-md); border-top: 1px solid rgba(255,255,255,0.1);">
+                    <button class="btn btn-outline btn-full btn-sm"
+                        style="color: white; border-color: rgba(255,255,255,0.2);"
+                        onclick="window.location.href='index.html'">
+                        Logout
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <div class="main-wrapper">
+                <!-- Top Bar -->
+                <header class="top-bar">
+                    <div>
+                        <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--color-primary);">Generator Portal
+                        </h1>
+                        <p style="font-size: 0.875rem; color: var(--color-text-tertiary);">Overview of your circular
+                            impact</p>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: var(--spacing-lg);">
+                        <button class="btn btn-primary btn-sm" onclick="generateCertificate()">
+                            📜 Impact Certificate
+                        </button>
+                        <div class="user-profile">
+                            <div class="avatar">JS</div>
+                            <div style="text-align: left;">
+                                <div style="font-weight: 700; font-size: 0.875rem;">Jain Steels</div>
+                                <div style="font-size: 0.75rem; color: var(--color-text-tertiary);">Factory Owner</div>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Summary Cards Section -->
+                <section class="summary-grid" id="summaryCards">
+                    <!-- Populated by JS -->
+                </section>
+
+                <!-- Main Actions Grid -->
+                <div class="grid grid-cols-1 grid-cols-lg-2 gap-xl">
+                    <!-- Create Waste Listing (Left) -->
+                    <section>
+                        <div class="premium-card">
+                            <div style="margin-bottom: var(--spacing-xl);">
+                                <h2 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 4px;">Post New Waste
+                                    Listing</h2>
+                                <p style="font-size: 0.875rem; color: var(--color-text-secondary);">Fill in the details
+                                    to find verified buyers</p>
+                            </div>
+
+                            <form id="wasteListingForm">
+                                <div class="grid grid-cols-2 gap-md">
+                                    <div class="form-group">
+                                        <label class="form-label">Material Type</label>
+                                        <select id="materialType" class="form-select" required>
+                                            <option value="">Select Material</option>
+                                            <option value="Plastic">Plastic</option>
+                                            <option value="Metal">Metal</option>
+                                            <option value="Paper">Paper</option>
+                                            <option value="Textile">Textile</option>
+                                            <option value="E-waste">E-waste</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Quantity (kg)</label>
+                                        <input type="number" id="quantity" class="form-input" placeholder="e.g. 500"
+                                            required>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-md">
+                                    <div class="form-group">
+                                        <label class="form-label">Quality Grade</label>
+                                        <select id="quality" class="form-select" required>
+                                            <option value="A">Grade A (High)</option>
+                                            <option value="B">Grade B (Med)</option>
+                                            <option value="C">Grade C (Low)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Pickup PIN</label>
+                                        <input type="text" id="location" class="form-input" placeholder="e.g. 40001"
+                                            required>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Pickup Date</label>
+                                    <input type="date" id="pickupDate" class="form-input" required>
+                                </div>
+
+                                <div class="form-group"
+                                    style="background: var(--color-bg-tertiary); padding: var(--spacing-md); border-radius: var(--radius-md);">
+                                    <label class="form-label" style="display: flex; justify-content: space-between;">
+                                        Estimated Market Price <span>₹</span>
+                                    </label>
+                                    <input type="number" id="price" class="form-input" readonly
+                                        style="font-weight: 800; color: var(--color-primary); font-size: 1.25rem;">
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-full btn-lg mt-md">
+                                    🚀 Post Waste Listing
+                                </button>
+                            </form>
+                        </div>
+                    </section>
+
+                    <!-- Notifications & Recent (Right) -->
+                    <section>
+                        <div
+                            style="margin-bottom: var(--spacing-lg); display: flex; justify-content: space-between; align-items: center;">
+                            <h2 style="font-size: 1.25rem; font-weight: 800;">Recent Updates</h2>
+                            <span class="badge badge-info" id="activeListingsCount">0 Alerts</span>
+                        </div>
+
+                        <div id="notifications" style="max-height: 500px; overflow-y: auto;">
+                            <!-- Populated by JS -->
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Active Listings Table Style Section -->
+                <section class="mt-2xl">
+                    <div style="margin-bottom: var(--spacing-lg);">
+                        <h2 style="font-size: 1.25rem; font-weight: 800;">Your Current Listings</h2>
+                    </div>
+                    <div id="activeListings">
+                        <!-- Populated by JS: Will use .listing-card -->
+                    </div>
+                </section>
+
+                <!-- Transaction Table Section -->
+                <section class="mt-2xl">
+                    <div style="margin-bottom: var(--spacing-lg);">
+                        <h2 style="font-size: 1.25rem; font-weight: 800;">Transaction History</h2>
+                    </div>
+                    <div class="premium-card" style="padding: 0; overflow: hidden;">
+                        <div class="table-container" style="box-shadow: none;">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Material</th>
+                                        <th>Quantity</th>
+                                        <th>Buyer</th>
+                                        <th>Earnings</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactionHistory">
+                                    <!-- Transactions will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Certificate Modal -->
+        <div id="certificateModal" class="modal">
+            <div class="modal-content" style="max-width: 900px; width: 95%;">
+                <div class="modal-header">
+                    <h2 class="modal-title">Sustainability Impact Certificate</h2>
+                    <button class="modal-close" onclick="closeCertificateModal()">&times;</button>
+                </div>
+                <div class="modal-body" style="background: #f3f4f6; padding: 2rem; overflow-y: auto; max-height: 70vh;">
+
+                    <!-- CERTIFICATE DESIGN START -->
+                    <div id="certificatePrintArea" class="certificate-container">
+                        <div class="certificate-border">
+                            <div class="certificate-inner">
+                                <div class="cert-header">
+                                    <div class="cert-logo">CircularLoop</div>
+                                    <div class="cert-id">Certificate ID: <span id="certId">CL-2026-000000</span></div>
+                                </div>
+
+                                <h1 class="cert-title">Sustainability Impact<br>Certificate</h1>
+
+                                <p class="cert-subtitle">This certificate is proudly presented to</p>
+
+                                <h2 class="cert-recipient" id="certRecipient">Organization Name</h2>
+
+                                <p class="cert-body">
+                                    In recognition of your outstanding contribution to the circular economy.
+                                    By responsibly managing waste and enabling material recovery through the
+                                    CircularLoop
+                                    platform,
+                                    you have significantly reduced environmental impact and fostered a sustainable
+                                    future.
+                                </p>
+
+                                <div class="cert-metrics-grid">
+                                    <div class="cert-metric">
+                                        <div class="cert-metric-value" id="certTotalWaste">0 kg</div>
+                                        <div class="cert-metric-label">Total Waste Recycled</div>
+                                    </div>
+                                    <div class="cert-metric">
+                                        <div class="cert-metric-value" id="certDiverted">0 kg</div>
+                                        <div class="cert-metric-label">Diverted from Landfill</div>
+                                    </div>
+                                    <div class="cert-metric">
+                                        <div class="cert-metric-value" id="certCo2">0 kg</div>
+                                        <div class="cert-metric-label">CO₂ Emissions Saved</div>
+                                    </div>
+                                    <div class="cert-metric">
+                                        <div class="cert-metric-value" id="certTransactions">0</div>
+                                        <div class="cert-metric-label">Circular Transactions</div>
+                                    </div>
+                                </div>
+
+                                <div class="cert-breakdown">
+                                    <h3>Material Breakdown</h3>
+                                    <div class="breakdown-list" id="certBreakdown">
+                                        <!-- Populated by JS -->
+                                    </div>
+                                </div>
+
+                                <div class="cert-footer">
+                                    <div class="cert-footer-item">
+                                        <div class="cert-signature">CircularLoop AI</div>
+                                        <div class="cert-signature-line"></div>
+                                        <div class="cert-signature-label">Verified by CircularLoop</div>
+                                    </div>
+                                    <div class="cert-footer-item">
+                                        <div class="cert-date" id="certDate">January 30, 2026</div>
+                                        <div class="cert-signature-line"></div>
+                                        <div class="cert-signature-label">Date Issued</div>
+                                    </div>
+                                    <div class="cert-footer-item">
+                                        <div class="cert-qr">
+                                            <!-- Mock QR Code -->
+                                            <svg viewBox="0 0 100 100" width="80" height="80">
+                                                <rect width="100" height="100" fill="white" />
+                                                <path
+                                                    d="M10,10 h30 v30 h-30 z M50,10 h30 v30 h-30 z M10,50 h30 v30 h-30 z M50,50 h10 v10 h-10 z M70,50 h10 v10 h-10 z M50,70 h10 v10 h-10 z M70,70 h10 v10 h-10 z"
+                                                    fill="#111827" />
+                                            </svg>
+                                        </div>
+                                        <div class="cert-signature-label">Scan to Verify</div>
+                                    </div>
+                                </div>
+
+                                <div class="cert-watermark">CircularLoop</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- CERTIFICATE DESIGN END -->
+
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closeCertificateModal()">Cancel</button>
+                    <button class="btn btn-secondary" onclick="printCertificate()">🖨️ Print Certificate</button>
+                    <button class="btn btn-primary" onclick="downloadCertificate()">📥 Download PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div id="toastContainer" class="toast-container"></div>
+
+        <script src="shared-state.js"></script>
+        <script src="app.js"></script>
+    </body>
+
+</html>

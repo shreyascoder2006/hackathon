@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CircularLoop Buyer Dashboard - Discover and purchase waste materials">
+    <title>CircularLoop - Buyer Dashboard</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Razorpay Checkout SDK -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+        /* Buyer Dashboard Layout */
+        .buyer-dashboard-layout {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: var(--color-bg-secondary);
+        }
+
+        .buyer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--spacing-md) var(--spacing-xl);
+            background: white;
+            border-bottom: 1px solid var(--color-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .buyer-header-left {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-lg);
+            flex-wrap: wrap;
+        }
+
+        .buyer-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            text-decoration: none;
+            color: var(--color-text-primary);
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.025em;
+        }
+
+        .buyer-logo-icon {
+            font-size: 1.75rem;
+        }
+
+        .buyer-logo-text {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.35rem 0.75rem;
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .role-badge-buyer {
+            background: #eff6ff;
+            color: var(--color-accent);
+        }
+
+        .role-switch-dropdown {
+            position: relative;
+        }
+
+        .role-switch-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            background: var(--color-bg-tertiary);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .role-switch-trigger:hover {
+            color: var(--color-primary);
+            border-color: var(--color-primary);
+        }
+
+        .dropdown-arrow {
+            font-size: 0.65rem;
+            transition: transform var(--transition-base);
+        }
+
+        .role-switch-dropdown.open .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        .role-switch-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 4px;
+            min-width: 240px;
+            background: white;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            z-index: 50;
+            padding: 4px;
+        }
+
+        .role-switch-menu[hidden] {
+            display: none;
+        }
+
+        .role-switch-item {
+            display: block;
+            padding: 0.6rem 0.75rem;
+            font-size: 0.875rem;
+            color: var(--color-text-primary);
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            transition: background var(--transition-base);
+        }
+
+        .role-switch-item:hover {
+            background: var(--color-bg-tertiary);
+        }
+
+        .buyer-header-right {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        /* Main Content Area */
+        .main-wrapper.buyer-main {
+            flex: 1;
+            padding: var(--spacing-xl);
+            margin-left: 0;
+        }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .premium-card {
+            background: white;
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+            transition: transform var(--transition-base), box-shadow var(--transition-base);
+            border: 1px solid var(--color-border-light);
+        }
+
+        .premium-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .card-icon-box {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .bg-light-emerald {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .bg-light-blue {
+            background: #eff6ff;
+            color: #3b82f6;
+        }
+
+        .bg-light-amber {
+            background: #fffbeb;
+            color: #d97706;
+        }
+
+        .bg-light-purple {
+            background: #f3e8ff;
+            color: #9333ea;
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--color-text-primary);
+            margin-bottom: 4px;
+        }
+
+        .card-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--color-text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Marketplace Cards */
+        .marketplace-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .marketplace-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-base);
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .marketplace-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--color-accent);
+        }
+
+        .marketplace-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .marketplace-card-material {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .marketplace-card-icon {
+            font-size: 2.5rem;
+        }
+
+        .marketplace-card-title {
+            font-size: var(--font-size-lg);
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .marketplace-card-meta {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+            margin-bottom: var(--spacing-md);
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .marketplace-card-price {
+            font-size: var(--font-size-2xl);
+            font-weight: 700;
+            color: var(--color-accent);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .marketplace-card-footer {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-md);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: var(--radius-xl);
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-header {
+            padding: var(--spacing-xl);
+            border-bottom: 1px solid var(--color-border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: var(--font-size-2xl);
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: var(--font-size-2xl);
+            cursor: pointer;
+            color: var(--color-text-tertiary);
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            transition: all var(--transition-base);
+        }
+
+        .modal-close:hover {
+            background: var(--color-bg-tertiary);
+            color: var(--color-text-primary);
+        }
+
+        .modal-body {
+            padding: var(--spacing-xl);
+        }
+
+        .modal-footer {
+            padding: var(--spacing-xl);
+            border-top: 1px solid var(--color-border-light);
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: flex-end;
+        }
+
+        .detail-section {
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .detail-section-title {
+            font-size: var(--font-size-lg);
+            font-weight: 700;
+            color: var(--color-text-primary);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-md);
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+        }
+
+        .detail-label {
+            font-size: var(--font-size-xs);
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .detail-value {
+            font-size: var(--font-size-base);
+            color: var(--color-text-primary);
+            font-weight: 500;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: var(--spacing-xl);
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--color-border);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: var(--spacing-lg);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -28px;
+            top: 4px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--color-bg-secondary);
+            border: 3px solid var(--color-border);
+        }
+
+        .timeline-item.completed::before {
+            background: var(--color-accent);
+            border-color: var(--color-accent);
+        }
+
+        .timeline-title {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .timeline-time {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-tertiary);
+        }
+
+        .traceability-timeline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+            padding: var(--spacing-md) 0;
+            border-top: 1px solid var(--color-border);
+            margin-top: var(--spacing-md);
+        }
+
+        .traceability-step {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .traceability-step.done {
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        .traceability-connector {
+            width: 20px;
+            height: 2px;
+            background: var(--color-border);
+        }
+
+        .traceability-connector.done {
+            background: var(--color-primary);
+        }
+
+        /* Payment Section Styles */
+        .payment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .payment-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+            border: 2px solid var(--color-border);
+            transition: all var(--transition-base);
+        }
+
+        .payment-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--color-primary);
+        }
+
+        .payment-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: var(--spacing-md);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .payment-material {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .payment-icon {
+            font-size: 2.5rem;
+        }
+
+        .payment-title {
+            font-size: var(--font-size-lg);
+            font-weight: 700;
+            color: var(--color-text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .payment-subtitle {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .payment-amount {
+            font-size: var(--font-size-2xl);
+            font-weight: 800;
+            color: var(--color-primary);
+        }
+
+        .payment-card-body {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .payment-info {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .payment-info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: var(--font-size-sm);
+        }
+
+        .payment-label {
+            color: var(--color-text-secondary);
+            font-weight: 500;
+        }
+
+        .payment-value {
+            color: var(--color-text-primary);
+            font-weight: 600;
+        }
+
+        .payment-card-footer {
+            margin-top: var(--spacing-md);
+        }
+
+        @media (max-width: 1024px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .mt-2xl {
+            margin-top: var(--spacing-2xl);
+        }
+
+        @media (max-width: 768px) {
+            .marketplace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-layout buyer-dashboard-layout">
+        <!-- Buyer Dashboard Header -->
+        <header class="buyer-header">
+            <div class="buyer-header-left">
+                <a href="#" class="buyer-logo" onclick="event.preventDefault();">
+                    <span class="buyer-logo-icon">♻️</span>
+                    <span class="buyer-logo-text">CircularLoop</span>
+                </a>
+                <span class="role-badge role-badge-buyer">Buyer</span>
+                <div class="role-switch-dropdown">
+                    <button type="button" class="role-switch-trigger" id="roleSwitchTrigger" aria-haspopup="true" aria-expanded="false">
+                        Switch role <span class="dropdown-arrow">▼</span>
+                    </button>
+                    <div class="role-switch-menu" id="roleSwitchMenu" hidden>
+                        <a href="dashboard.html" class="role-switch-item" onclick="switchToGenerator(event)">Switch to Retail Waste Generator</a>
+                    </div>
+                </div>
+            </div>
+            <div class="buyer-header-right">
+                <button type="button" class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-wrapper buyer-main">
+
+            <!-- Summary Cards Section -->
+            <section class="summary-grid" id="buyerSummaryCards">
+                <!-- Populated by JS -->
+            </section>
+
+            <!-- Marketplace Listings -->
+            <section>
+                <div
+                    style="margin-bottom: var(--spacing-lg); display: flex; justify-content: space-between; align-items: center;">
+                    <h2 style="font-size: 1.25rem; font-weight: 800;">Marketplace Listings</h2>
+                    <span class="badge badge-info" id="listingsCount">0 Available</span>
+                </div>
+
+                <div id="marketplaceListings" class="marketplace-grid">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- Active Purchases -->
+            <section class="mt-2xl">
+                <div
+                    style="margin-bottom: var(--spacing-lg); display: flex; justify-content: space-between; align-items: center;">
+                    <h2 style="font-size: 1.25rem; font-weight: 800;">My Active Purchases</h2>
+                    <span class="badge badge-success" id="activePurchasesCount">0 Active</span>
+                </div>
+
+                <div id="activePurchases">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- Pending Payments -->
+            <section class="mt-2xl">
+                <div
+                    style="margin-bottom: var(--spacing-lg); display: flex; justify-content: space-between; align-items: center;">
+                    <h2 style="font-size: 1.25rem; font-weight: 800;">Pending Payments</h2>
+                    <span class="badge badge-warning" id="pendingPaymentsCount">0 Pending</span>
+                </div>
+
+                <div id="pendingPayments">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- Notifications -->
+            <section class="mt-2xl">
+                <div style="margin-bottom: var(--spacing-lg);">
+                    <h2 style="font-size: 1.25rem; font-weight: 800;">Recent Notifications</h2>
+                </div>
+
+                <div id="buyerNotifications">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Listing Detail Modal -->
+    <div class="modal-overlay" id="listingDetailModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Listing Details</h2>
+                <button class="modal-close" onclick="closeModal('listingDetailModal')">&times;</button>
+            </div>
+
+            <div class="modal-body" id="modalBody">
+                <!-- Populated by JS -->
+            </div>
+
+            <div class="modal-footer" id="modalFooter">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="shared-state.js"></script>
+    <script src="buyer-app.js"></script>
+</body>
+
+</html>
